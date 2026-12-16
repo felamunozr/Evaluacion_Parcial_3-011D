@@ -49,6 +49,8 @@ public class PanaderiaController {
     public void initialize() throws IOException {
         configurarColumnas();
         cargarTabla();
+
+        obtenerSeleccion();
     }
 
     public void configurarColumnas(){
@@ -124,39 +126,97 @@ public class PanaderiaController {
         productosTable.setItems(FXCollections.observableArrayList(lista));
     }
 
+    public void onBusquedaBtn(MouseEvent mouseEvent) {
+        if (seleccion == null) {
+            mostrarError("Producto no Seleccionado");
+            return;
+        }
+
+        String nombre = obtenerNombreProducto(seleccion);
+        String descripcion = seleccion.getDescripcion();
+        int stock = seleccion.getStock();
+        double precio = seleccion.getPrecio();
+
+        // Construir el contenido del Alert
+        String informacion = String.format(
+                "Nombre del producto: %s%n%n" +
+                        "Descripción: %s%n%n" +
+                        "Stock disponible: %d unidades%n%n" +
+                        "Precio: $%.2f",
+                nombre,
+                descripcion,
+                stock,
+                precio
+        );
+
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle("Información del producto");
+        alerta.setHeaderText("Detalle del producto");
+        alerta.setContentText(informacion);
+
+        alerta.showAndWait();
+    }
+
+    // Obtener el nombre según el tipo de producto
+    private String obtenerNombreProducto(Producto producto) {
+
+        if (producto instanceof Pan pan) {
+            return "Pan " + pan.getTipoPan();
+        }
+
+        if (producto instanceof Pastel pastel) {
+            return "Pastel de " + pastel.getSabor();
+        }
+
+        return "Producto";
+    }
+
+
     public void onActualizarBtn(MouseEvent mouseEvent) throws IOException {
-        Producto producto;
+        if (validarFormulario()){
+            Producto producto;
 
-        Long id = (seleccion != null) ? seleccion.getId() : 0;
-        String descripcion = descField.getText();
-        double precio = Double.parseDouble(precioField.getText());
-        Integer stock = stockField.getValue();
+            Long id = (seleccion != null) ? seleccion.getId() : 0;
+            String descripcion = descField.getText();
+            double precio = Double.parseDouble(precioField.getText());
+            Integer stock = stockField.getValue();
 
-        if (descripcion.isEmpty() ||stock.equals("") || precioField.getText().equals("")){
-            mostrarError("Recuerda llenar todas las casillas");
+            boolean esVegano = veganoRadio.isSelected();
+
+            if ("Pan".equals(tipoProductoCmb.getValue())) {
+                Pan pan = new Pan(id, precio, descripcion, esVegano, stock);
+                pan.setTipoPan(tipoPanCmb.getValue());
+                producto = pan;
+            } else {
+                Pastel pastel = new Pastel(id, precio, descripcion, esVegano, stock);
+                pastel.setSabor(saborPastelCmb.getValue());
+                pastel.setTieneRelleno(rellenoRadio.isSelected());
+                producto = pastel;
+            }
+
+            try {
+                repo.crearProducto(producto);
+                cargarTabla();
+
+                limpiarFormulario();
+            } catch (IOException e){
+                mostrarError(e.getMessage());
+            }
         }
-        boolean esVegano = veganoRadio.isSelected();
+    }
 
-        if ("Pan".equals(tipoProductoCmb.getValue())) {
-            Pan pan = new Pan(id, precio, descripcion, esVegano, stock);
-            pan.setTipoPan(tipoPanCmb.getValue());
-            producto = pan;
-        } else {
-            Pastel pastel = new Pastel(id, precio, descripcion, esVegano, stock);
-            pastel.setSabor(saborPastelCmb.getValue());
-            pastel.setTieneRelleno(rellenoRadio.isSelected());
-            producto = pastel;
-        }
-
-        try {
-            repo.crearProducto(producto);
-            listaProductos.add(producto);
-
-            limpiarFormulario();
-            cargarTabla();
-        } catch (IOException e){
-            mostrarError(e.getMessage());
-        }
+    public void obtenerSeleccion() {
+        productosTable.getSelectionModel()
+            .selectedItemProperty()
+            .addListener((obs, anterior, actual) -> {
+                if (actual != null) {
+                    seleccion = (Producto) actual;
+                    eliminarBtn.setDisable(false);
+                } else {
+                    seleccion = null;
+                    eliminarBtn.setDisable(true);
+                }
+        });
     }
 
     public void onEliminarBtn(MouseEvent mouseEvent) throws IOException {
@@ -167,11 +227,39 @@ public class PanaderiaController {
 
         Optional<ButtonType> resultado = eliminarAlerta.showAndWait();
 
-        // 4. Evaluar si el usuario presionó "Aceptar" (OK)
         if (resultado.isPresent() && resultado.get() == ButtonType.OK) {
-            repo.eliminarProductoPorId(seleccion.getId());
-            limpiarFormulario();
-            cargarTabla();
+            try {
+                repo.eliminarProductoPorId(seleccion.getId());
+                limpiarFormulario();
+                cargarTabla();
+            } catch (IOException e) {
+                mostrarError("No se pudo eliminar el producto: " + e.getMessage());
+            }
         }
+    }
+
+    public boolean validarFormulario() {
+        String descripcion = descField.getText().trim();
+        String precioLabel = precioField.getText().trim();
+
+        if (descripcion.isEmpty() || precioLabel.isEmpty()) {
+            mostrarError("Recuerda completar todos los datos");
+            return false;
+        }
+
+        double precio;
+        try {
+            precio = Double.parseDouble(precioLabel);
+        } catch (NumberFormatException e) {
+            mostrarError("El precio debe ser un número válido.");
+            return false;
+        }
+
+        if (precio <= 0){
+            mostrarError("El valor del precio no puede ser negativo ni cero.");
+            return false;
+        }
+
+        return true;
     }
 }

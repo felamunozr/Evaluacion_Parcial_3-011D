@@ -32,12 +32,12 @@ public class PanaderiaDatabase {
 
     public static void main(String[] args) {
         try (Connection con = PanaderiaDatabase.obtenerConexion()) {
-            System.out.println("Se realizado la conexion");
+            System.out.println("Se ha realizado la conexion");
 
             //crearTabla();
             //eliminarTabla();
-        } catch (SQLException ex) {
-            System.out.println("ERROR: No se ha podido realizar la conexion");
+        } catch (SQLException e) {
+            System.out.println("ERROR: No se ha podido realizar la conexion / " + e.getMessage());
         }
     }
 

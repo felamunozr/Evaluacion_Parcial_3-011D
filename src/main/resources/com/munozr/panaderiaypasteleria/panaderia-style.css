@@ -1,0 +1,139 @@
+
+/* =========================================
+   TEMA PANADERIA Y PASTELERIA
+   ========================================= */
+
+.root {
+    -fx-background-color: #F8F3EA;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+/* CONTENEDORES */
+
+.vbox, .hbox, .grid-pane, .anchor-pane {
+    -fx-background-color: transparent;
+}
+
+/* ETIQUETAS */
+
+.label {
+    -fx-text-fill: #49372D;
+}
+
+/* TITULOS */
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #75462D;
+}
+
+
+.text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #49372D;
+    -fx-prompt-text-fill: #AA9A8B;
+    -fx-border-color: #D9C7B5;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 8px;
+}
+
+.text-field:focused {
+    -fx-border-color: #A66A43;
+}
+
+.combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D9C7B5;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: #49372D;
+}
+
+.spinner {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D9C7B5;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.radio-button {
+    -fx-text-fill: #49372D;
+}
+
+.radio-button .radio {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #A66A43;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: #A66A43;
+}
+
+.button {
+    -fx-background-color: #A66A43;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7px;
+    -fx-padding: 9px 17px;
+}
+
+.button:hover {
+    -fx-background-color: #8D5635;
+}
+
+.button:disabled {
+    -fx-background-color: #D8C9BD;
+    -fx-text-fill: #FFFFFF;
+    -fx-opacity: 1;
+}
+
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D9C7B5;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #75462D;
+}
+
+.table-view .column-header {
+    -fx-background-color: #75462D;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.table-view .table-cell {
+    -fx-text-fill: #49372D;
+    -fx-padding: 9px;
+}
+
+.table-row-cell {
+    -fx-background-color: #FFFFFF;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FBF7F2;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #EBD7C3;
+}
+
+.separator .line {
+    -fx-border-color: #DDCBBB;
+}
+
+.dialog-pane {
+    -fx-background-color: #F8F3EA;
+}
