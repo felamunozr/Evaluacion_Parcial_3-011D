@@ -15,7 +15,9 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 
 import java.io.IOException;
+import java.text.NumberFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class PanaderiaController {
@@ -39,7 +41,7 @@ public class PanaderiaController {
     @FXML public TableView productosTable;
     @FXML public TableColumn idCol;
     @FXML public TableColumn productoCol;
-    @FXML public TableColumn precioCol;
+    @FXML public TableColumn<Producto, String> precioCol;
     @FXML public TableColumn<Producto, String> stockCol;
 
     @FXML public ComboBox<String> tipoPanCmb;
@@ -56,7 +58,10 @@ public class PanaderiaController {
     public void configurarColumnas(){
         idCol.setCellValueFactory(new PropertyValueFactory<>("id"));
         productoCol.setCellValueFactory(new PropertyValueFactory<>("tipo"));
-        precioCol.setCellValueFactory(new PropertyValueFactory<>("precio"));
+        //precioCol.setCellValueFactory(new PropertyValueFactory<>("precio"));
+        precioCol.setCellValueFactory(dato ->
+                new SimpleStringProperty(setMonedaCLP(dato.getValue().getPrecio()))
+        );
         stockCol.setCellValueFactory(new PropertyValueFactory<>("stock"));
 
         stockCol.setCellValueFactory(cellData -> {
@@ -157,7 +162,6 @@ public class PanaderiaController {
         alerta.showAndWait();
     }
 
-    // Obtener el nombre según el tipo de producto
     private String obtenerNombreProducto(Producto producto) {
 
         if (producto instanceof Pan pan) {
@@ -261,5 +265,11 @@ public class PanaderiaController {
         }
 
         return true;
+    }
+
+    private String setMonedaCLP(double valor) {
+        NumberFormat formato = NumberFormat.getCurrencyInstance(Locale.of("es", "CL"));
+        formato.setMaximumFractionDigits(0); // Ensures no decimals are shown for CLP
+        return formato.format(valor);
     }
 }
